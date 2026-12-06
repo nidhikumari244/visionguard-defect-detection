@@ -12,3 +12,4 @@ pandas
 tqdm
 plotly
 plotly<6
+matplotlib

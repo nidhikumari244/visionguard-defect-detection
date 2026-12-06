@@ -951,45 +951,46 @@ def render_dashboard():
     # === SECTION 3: INTERACTIVE PLOTLY CHARTS ===
     
     # Chart 1: Category Performance (Plotly Bar Chart)
-        # Chart 1: Category Performance (Plotly Bar Chart)
+        # Chart 1: Category Performance
     if len(BENCHMARKS) > 0:
-        st.markdown('<div class="dashboard-section">', unsafe_allow_html=True)
         st.markdown('<h2 class="dashboard-title">📊 Category Performance Metrics</h2>', unsafe_allow_html=True)
 
+        import numpy as np
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
         chart_data = BENCHMARKS.set_index("Category")[["Image AUROC", "Pixel AUROC", "F1"]]
-        categories = [str(c) for c in chart_data.index.tolist()]
-        colors = {"Image AUROC": "#38bdf8", "Pixel AUROC": "#34d399", "F1": "#fbbf24"}
+        cats = [str(c) for c in chart_data.index.tolist()]
+        x = np.arange(len(cats))
+        w = 0.26
+        colors = ["#38bdf8", "#34d399", "#fbbf24"]
 
-        fig = go.Figure()
-        for metric in ["Image AUROC", "Pixel AUROC", "F1"]:
-            values = [float(v) for v in chart_data[metric].tolist()]
-            fig.add_trace(go.Bar(
-                x=categories,
-                y=values,
-                name=metric,
-                marker_color=colors[metric],
-                text=[f"{v:.2f}" for v in values],
-                textposition="outside",
-            ))
+        fig, ax = plt.subplots(figsize=(10, 4.6))
+        fig.patch.set_facecolor("#0f172a")
+        ax.set_facecolor("#0f172a")
 
-        fig.update_layout(
-            title="Performance Across Categories",
-            xaxis_title="Product Category",
-            yaxis_title="Score",
-            barmode="group",
-            hovermode="x unified",
-            template="plotly_dark",
-            height=420,
-            font=dict(family="Arial", size=12, color="#e2e8f0"),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            xaxis=dict(showgrid=False),
-            yaxis=dict(showgrid=True, gridcolor="#334155", range=[0, 1.1]),
-            legend=dict(orientation="h", y=1.12),
-        )
+        for i, (col, color) in enumerate(zip(chart_data.columns, colors)):
+            vals = [float(v) for v in chart_data[col].tolist()]
+            bars = ax.bar(x + (i - 1) * w, vals, w, label=col, color=color)
+            for b, v in zip(bars, vals):
+                ax.text(b.get_x() + b.get_width() / 2, v + 0.015, f"{v:.2f}",
+                        ha="center", color="#e2e8f0", fontsize=8)
 
-        st.plotly_chart(fig, use_container_width=True, theme=None)
-        st.markdown('</div>', unsafe_allow_html=True)
+        ax.set_xticks(x)
+        ax.set_xticklabels(cats, color="#e2e8f0")
+        ax.set_ylim(0, 1.12)
+        ax.set_ylabel("Score", color="#94a3b8")
+        ax.tick_params(colors="#94a3b8")
+        ax.grid(axis="y", color="#334155", linewidth=0.6)
+        ax.set_axisbelow(True)
+        for s in ax.spines.values():
+            s.set_color("#334155")
+        ax.legend(facecolor="#0f172a", labelcolor="#e2e8f0", edgecolor="#334155",
+                  ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.12))
+
+        st.pyplot(fig)
+        plt.close(fig)
     
     # Chart 2: Pass vs Failure Rate (Plotly Pie Chart)
     if metrics['total_inspections'] > 0:

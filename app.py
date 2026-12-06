@@ -951,42 +951,44 @@ def render_dashboard():
     # === SECTION 3: INTERACTIVE PLOTLY CHARTS ===
     
     # Chart 1: Category Performance (Plotly Bar Chart)
+        # Chart 1: Category Performance (Plotly Bar Chart)
     if len(BENCHMARKS) > 0:
         st.markdown('<div class="dashboard-section">', unsafe_allow_html=True)
         st.markdown('<h2 class="dashboard-title">📊 Category Performance Metrics</h2>', unsafe_allow_html=True)
-        
+
         chart_data = BENCHMARKS.set_index("Category")[["Image AUROC", "Pixel AUROC", "F1"]]
-        
+        categories = [str(c) for c in chart_data.index.tolist()]
+        colors = {"Image AUROC": "#38bdf8", "Pixel AUROC": "#34d399", "F1": "#fbbf24"}
+
         fig = go.Figure()
-        
         for metric in ["Image AUROC", "Pixel AUROC", "F1"]:
+            values = [float(v) for v in chart_data[metric].tolist()]
             fig.add_trace(go.Bar(
-                x=chart_data.index,
-                y=chart_data[metric],
+                x=categories,
+                y=values,
                 name=metric,
-                marker_color={
-                    "Image AUROC": "#0ea5e9",
-                    "Pixel AUROC": "#10b981",
-                    "F1": "#f59e0b"
-                }[metric],
+                marker_color=colors[metric],
+                text=[f"{v:.2f}" for v in values],
+                textposition="outside",
             ))
-        
+
         fig.update_layout(
             title="Performance Across Categories",
             xaxis_title="Product Category",
             yaxis_title="Score",
             barmode="group",
             hovermode="x unified",
-            template="plotly_white",
-            height=400,
-            font=dict(family="Arial", size=12, color="#172033"),
-            plot_bgcolor="rgba(247, 248, 251, 0.5)",
-            paper_bgcolor="white",
+            template="plotly_dark",
+            height=420,
+            font=dict(family="Arial", size=12, color="#e2e8f0"),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
             xaxis=dict(showgrid=False),
-            yaxis=dict(showgrid=True, gridwidth=1, gridcolor="#dbe2ea"),
+            yaxis=dict(showgrid=True, gridcolor="#334155", range=[0, 1.1]),
+            legend=dict(orientation="h", y=1.12),
         )
-        
-        st.plotly_chart(fig, use_container_width=True)
+
+        st.plotly_chart(fig, use_container_width=True, theme=None)
         st.markdown('</div>', unsafe_allow_html=True)
     
     # Chart 2: Pass vs Failure Rate (Plotly Pie Chart)

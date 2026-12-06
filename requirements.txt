@@ -11,3 +11,4 @@ gdown
 pandas
 tqdm
 plotly
+plotly<6
